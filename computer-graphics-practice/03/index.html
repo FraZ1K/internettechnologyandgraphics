@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Растеризация окружности — алгоритм средней точки</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Растеризация окружности</h1>
+        <p class="subtitle">Алгоритм средней точки (midpoint circle)</p>
+    </header>
+
+    <main class="app">
+        <section class="controls">
+            <label class="field">
+                <span>cx</span>
+                <input id="cx-input" type="number" value="20" min="0">
+            </label>
+            <label class="field">
+                <span>cy</span>
+                <input id="cy-input" type="number" value="15" min="0">
+            </label>
+            <label class="field">
+                <span>r</span>
+                <input id="r-input" type="number" value="5" min="1">
+            </label>
+
+            <button id="build-btn" type="button">Построить</button>
+            <button id="clear-btn" type="button" class="btn-secondary">Очистить</button>
+
+            <label class="checkbox">
+                <input id="symmetry-mode" type="checkbox">
+                <span>Подсветить симметрию по шагам</span>
+            </label>
+        </section>
+
+        <p id="error-msg" class="error" hidden></p>
+
+        <section class="workspace">
+            <div class="canvas-wrap">
+                <canvas id="canvas" width="480" height="400"></canvas>
+            </div>
+
+            <div class="table-wrap">
+                <table id="steps-table" class="steps-table">
+                    <thead>
+                        <tr>
+                            <th>Шаг</th>
+                            <th>x</th>
+                            <th>y</th>
+                            <th>d до шага</th>
+                            <th>Вариант</th>
+                            <th>d после шага</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

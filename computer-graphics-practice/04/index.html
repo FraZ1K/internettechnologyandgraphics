@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отсечение отрезков — Коэн–Сазерленд</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Отсечение отрезков</h1>
+        <p class="subtitle">Алгоритм Коэна–Сазерленда</p>
+    </header>
+
+    <main class="app">
+        <section class="controls">
+            <fieldset class="group">
+                <legend>Окно отсечения</legend>
+                <label class="field">
+                    <span>xmin</span>
+                    <input id="xmin" type="number" value="6" min="0">
+                </label>
+                <label class="field">
+                    <span>xmax</span>
+                    <input id="xmax" type="number" value="34" min="0">
+                </label>
+                <label class="field">
+                    <span>ymin</span>
+                    <input id="ymin" type="number" value="5" min="0">
+                </label>
+                <label class="field">
+                    <span>ymax</span>
+                    <input id="ymax" type="number" value="25" min="0">
+                </label>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Отрезок</legend>
+                <label class="field">
+                    <span>x1</span>
+                    <input id="x1" type="number" value="2" min="0">
+                </label>
+                <label class="field">
+                    <span>y1</span>
+                    <input id="y1" type="number" value="2" min="0">
+                </label>
+                <label class="field">
+                    <span>x2</span>
+                    <input id="x2" type="number" value="40" min="0">
+                </label>
+                <label class="field">
+                    <span>y2</span>
+                    <input id="y2" type="number" value="30" min="0">
+                </label>
+            </fieldset>
+
+            <div class="actions">
+                <button id="clip-btn" type="button">Отсечь</button>
+                <button id="polyline-btn" type="button" class="btn-secondary">
+                    Ломаная
+                </button>
+                <button id="random-btn" type="button" class="btn-secondary">
+                    Случайные 100
+                </button>
+                <button id="clear-btn" type="button" class="btn-danger">Очистить</button>
+            </div>
+        </section>
+
+        <p id="error-msg" class="error" hidden></p>
+
+        <section class="workspace">
+            <div class="canvas-wrap">
+                <canvas id="canvas" width="480" height="400"></canvas>
+            </div>
+
+            <div class="side">
+                <div class="codes">
+                    <div class="codes__row">
+                        <span>A:</span>
+                        <code id="code-a">0000</code>
+                    </div>
+                    <div class="codes__row">
+                        <span>B:</span>
+                        <code id="code-b">0000</code>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table id="steps-table" class="steps-table">
+                        <thead>
+                            <tr>
+                                <th>Шаг</th>
+                                <th>A</th>
+                                <th>codeA</th>
+                                <th>B</th>
+                                <th>codeB</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <p id="summary" class="summary"></p>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

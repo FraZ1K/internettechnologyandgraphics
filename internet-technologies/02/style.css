@@ -1,0 +1,200 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f4f6fb;
+    color: #1f2430;
+    line-height: 1.5;
+}
+
+.app-header {
+    padding: 32px 24px 16px;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+    .app-header h1 {
+        margin: 0 0 4px;
+        font-size: 26px;
+    }
+
+.subtitle {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+}
+
+/* --- Панель управления --- */
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+    .field input {
+        width: 160px;
+        padding: 9px 12px;
+        font-size: 15px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        outline: none;
+    }
+
+        .field input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+button {
+    padding: 10px 18px;
+    font-size: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+    button:hover:not(:disabled) {
+        background: #1d4ed8;
+    }
+
+    button:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+    }
+
+.btn-secondary {
+    background: #e5e7eb;
+    color: #1f2430;
+}
+
+    .btn-secondary:hover:not(:disabled) {
+        background: #d1d5db;
+    }
+
+.btn-danger {
+    background: #dc2626;
+}
+
+    .btn-danger:hover:not(:disabled) {
+        background: #b91c1c;
+    }
+
+.error {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* --- Контент --- */
+
+.content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px 22px;
+}
+
+.panel__title {
+    margin: 0 0 14px;
+    font-size: 18px;
+}
+
+/* --- Список чисел --- */
+
+.numbers-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.numbers-list__empty {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.numbers-list__item {
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Статистика --- */
+
+.stats {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stats__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+    .stats__row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+.stats dt {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.stats dd {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+    .content {
+        grid-template-columns: 1fr;
+    }
+}

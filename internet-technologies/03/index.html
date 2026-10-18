@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог пользователей</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Каталог пользователей</h1>
+        <p class="subtitle">Данные загружаются с JSONPlaceholder</p>
+    </header>
+
+    <main class="app">
+        <section class="controls">
+            <button id="load-btn" type="button">Загрузить</button>
+            <button id="refresh-btn" type="button">Обновить</button>
+
+            <label class="search">
+                <span class="search__label">Поиск</span>
+                <input id="filter-input"
+                       type="search"
+                       placeholder="Имя, username или email"
+                       autocomplete="off">
+            </label>
+        </section>
+
+        <section id="status" class="status" aria-live="polite"></section>
+
+        <section id="users" class="users"></section>
+
+        <section id="stats" class="stats"></section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

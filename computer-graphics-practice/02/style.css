@@ -1,0 +1,107 @@
+﻿body {
+    font-family: system-ui, sans-serif;
+    margin: 16px;
+    color: #222;
+}
+
+h1 {
+    font-size: 20px;
+}
+
+h2 {
+    font-size: 16px;
+    margin-top: 20px;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    background: #f4f4f4;
+    border-radius: 8px;
+}
+
+    .controls label {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+    }
+
+    .controls input[type="number"] {
+        width: 64px;
+    }
+
+button {
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+.layout {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    align-items: flex-start;
+}
+
+canvas {
+    border: 1px solid #888;
+    background: #fff;
+}
+
+.side {
+    min-width: 200px;
+    max-height: 620px;
+    overflow: auto;
+    border: 1px solid #ddd;
+    padding: 8px;
+    border-radius: 6px;
+}
+
+#pixels {
+    margin: 0;
+    padding-left: 24px;
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.table-wrap {
+    max-height: 320px;
+    overflow: auto;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+table {
+    border-collapse: collapse;
+    font-family: monospace;
+    font-size: 13px;
+    width: 100%;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 3px 8px;
+    text-align: right;
+}
+
+th {
+    background: #f0f0f0;
+    position: sticky;
+    top: 0;
+}
+
+#compareResult {
+    margin-top: 8px;
+    font-family: monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+}
+
+pre {
+    background: #f4f4f4;
+    padding: 12px;
+    border-radius: 6px;
+    overflow: auto;
+}

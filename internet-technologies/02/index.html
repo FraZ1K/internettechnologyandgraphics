@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализатор чисел</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Анализатор чисел</h1>
+        <p class="subtitle">Добавляйте числа и смотрите статистику</p>
+    </header>
+
+    <main class="app">
+        <section class="controls">
+            <label class="field">
+                <span>Число</span>
+                <input id="number-input"
+                       type="number"
+                       placeholder="Например, 42"
+                       autocomplete="off">
+            </label>
+
+            <button id="add-btn" type="button">Добавить</button>
+            <button id="remove-last-btn" type="button" class="btn-secondary">
+                Удалить последнее
+            </button>
+            <button id="clear-btn" type="button" class="btn-danger">Очистить</button>
+        </section>
+
+        <p id="error-msg" class="error" hidden></p>
+
+        <section class="content">
+            <div class="panel">
+                <h2 class="panel__title">Числа</h2>
+                <ul id="numbers-list" class="numbers-list"></ul>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel__title">Статистика</h2>
+                <dl class="stats">
+                    <div class="stats__row">
+                        <dt>Количество</dt>
+                        <dd id="stat-count">—</dd>
+                    </div>
+                    <div class="stats__row">
+                        <dt>Сумма</dt>
+                        <dd id="stat-sum">—</dd>
+                    </div>
+                    <div class="stats__row">
+                        <dt>Среднее</dt>
+                        <dd id="stat-average">—</dd>
+                    </div>
+                    <div class="stats__row">
+                        <dt>Минимум</dt>
+                        <dd id="stat-min">—</dd>
+                    </div>
+                    <div class="stats__row">
+                        <dt>Максимум</dt>
+                        <dd id="stat-max">—</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
