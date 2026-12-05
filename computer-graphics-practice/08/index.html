@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лаба 8. Интерактивная 3D-каркасная модель</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Интерактивная 3D-каркасная модель</h1>
+        <p class="subtitle">Матрицы 4×4 · ортографическая и перспективная проекции</p>
+    </header>
+
+    <main class="app">
+        <section class="panel">
+            <fieldset class="group">
+                <legend>Модель</legend>
+                <select id="model-select">
+                    <option value="cube" selected>Куб</option>
+                    <option value="pyramid">Пирамида</option>
+                    <option value="box">Параллелепипед</option>
+                </select>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Проекция</legend>
+                <label><input type="radio" name="proj" value="ortho" checked> Ортографическая</label>
+                <label><input type="radio" name="proj" value="persp"> Перспективная</label>
+                <label>f <input id="focal" type="number" value="200" step="10"></label>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Поворот</legend>
+                <label>X° <input id="angle-x" type="range" min="-180" max="180" value="0"></label>
+                <span id="angle-x-val">0°</span>
+                <label>Y° <input id="angle-y" type="range" min="-180" max="180" value="0"></label>
+                <span id="angle-y-val">0°</span>
+                <label>Z° <input id="angle-z" type="range" min="-180" max="180" value="0"></label>
+                <span id="angle-z-val">0°</span>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Камера</legend>
+                <label>Масштаб <input id="scale" type="number" value="1" step="0.1"></label>
+                <label>tz (расстояние) <input id="tz" type="number" value="5" step="0.5"></label>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Управление</legend>
+                <button id="reset-btn" type="button">Сброс</button>
+                <button id="toggle-anim-btn" type="button">Вращать</button>
+            </fieldset>
+        </section>
+
+        <section class="canvas-wrap">
+            <canvas id="canvas" width="800" height="600"></canvas>
+        </section>
+
+        <section class="info">
+            <h2>Диагностика выбранной вершины</h2>
+            <p id="vertex-info">—</p>
+            <h2>Матрица модели 4×4</h2>
+            <pre id="matrix-output">—</pre>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

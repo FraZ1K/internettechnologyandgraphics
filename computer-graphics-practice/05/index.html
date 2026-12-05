@@ -1,0 +1,73 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лаба 5. Заполнение областей</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Заполнение областей и многоугольников</h1>
+        <p class="subtitle">Flood Fill (4-связность) · Scanline Fill · логический растр</p>
+    </header>
+
+    <main class="app">
+        <!-- Панель управления -->
+        <section class="panel">
+            <fieldset class="group">
+                <legend>Многоугольник</legend>
+                <select id="poly-select">
+                    <option value="rect">Прямоугольник</option>
+                    <option value="triangle">Треугольник</option>
+                    <option value="convex5" selected>Выпуклый (5 вершин)</option>
+                    <option value="concave">Невыпуклый</option>
+                    <option value="horizontal">С горизонтальным ребром</option>
+                    <option value="open">Незамкнутый контур</option>
+                </select>
+                <button id="build-btn" type="button">Построить контур</button>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Flood Fill</legend>
+                <label><input type="radio" name="mode" value="flood" checked> Flood Fill</label>
+                <label><input type="radio" name="mode" value="scanline"> Scanline</label>
+                <button id="fill-btn" type="button">Залить</button>
+                <button id="clear-btn" type="button">Очистить</button>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Пошаговый режим Flood Fill</legend>
+                <label>Шаг <input id="step-range" type="range" min="0" max="0" value="0" disabled></label>
+                <span id="step-label">0 / 0</span>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Scanline: строка</legend>
+                <label>y <input id="scan-y" type="number" value="12" min="0"></label>
+                <button id="scan-btn" type="button">Показать строку</button>
+            </fieldset>
+        </section>
+
+        <!-- Canvas -->
+        <section class="canvas-wrap">
+            <canvas id="canvas"></canvas>
+        </section>
+
+        <!-- Таблица scanline -->
+        <section class="scan-table">
+            <h2>Таблица scanline для выбранной строки</h2>
+            <p id="scan-info">Выберите y и нажмите «Показать строку».</p>
+        </section>
+
+        <!-- Сравнение -->
+        <section class="compare">
+            <h2>Сравнение Flood Fill и Scanline</h2>
+            <button id="compare-btn" type="button">Сравнить (10 запусков)</button>
+            <pre id="compare-result">Нажмите «Сравнить».</pre>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

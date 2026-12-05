@@ -3,106 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Отсечение отрезков — Коэн–Сазерленд</title>
+    <title>Лаба 4. Отсечение отрезков (Коэн–Сазерленд)</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header class="app-header">
-        <h1>Отсечение отрезков</h1>
-        <p class="subtitle">Алгоритм Коэна–Сазерленда</p>
+        <h1>Отсечение отрезков алгоритмом Коэна–Сазерленда</h1>
+        <p class="subtitle">Canvas · 4-битные коды · побитовые операции</p>
     </header>
 
     <main class="app">
-        <section class="controls">
+        <!-- Панель управления -->
+        <section class="panel">
             <fieldset class="group">
                 <legend>Окно отсечения</legend>
-                <label class="field">
-                    <span>xmin</span>
-                    <input id="xmin" type="number" value="6" min="0">
-                </label>
-                <label class="field">
-                    <span>xmax</span>
-                    <input id="xmax" type="number" value="34" min="0">
-                </label>
-                <label class="field">
-                    <span>ymin</span>
-                    <input id="ymin" type="number" value="5" min="0">
-                </label>
-                <label class="field">
-                    <span>ymax</span>
-                    <input id="ymax" type="number" value="25" min="0">
-                </label>
+                <label>Xmin <input id="xmin" type="number" value="100"></label>
+                <label>Xmax <input id="xmax" type="number" value="500"></label>
+                <label>Ymin <input id="ymin" type="number" value="80"></label>
+                <label>Ymax <input id="ymax" type="number" value="400"></label>
+                <p id="rect-error" class="error" hidden></p>
             </fieldset>
 
             <fieldset class="group">
                 <legend>Отрезок</legend>
-                <label class="field">
-                    <span>x1</span>
-                    <input id="x1" type="number" value="2" min="0">
-                </label>
-                <label class="field">
-                    <span>y1</span>
-                    <input id="y1" type="number" value="2" min="0">
-                </label>
-                <label class="field">
-                    <span>x2</span>
-                    <input id="x2" type="number" value="40" min="0">
-                </label>
-                <label class="field">
-                    <span>y2</span>
-                    <input id="y2" type="number" value="30" min="0">
-                </label>
+                <label>X1 <input id="x1" type="number" value="20"></label>
+                <label>Y1 <input id="y1" type="number" value="50"></label>
+                <label>X2 <input id="x2" type="number" value="600"></label>
+                <label>Y2 <input id="y2" type="number" value="450"></label>
+                <button id="apply-btn" type="button">Применить</button>
             </fieldset>
 
-            <div class="actions">
-                <button id="clip-btn" type="button">Отсечь</button>
-                <button id="polyline-btn" type="button" class="btn-secondary">
-                    Ломаная
-                </button>
-                <button id="random-btn" type="button" class="btn-secondary">
-                    Случайные 100
-                </button>
-                <button id="clear-btn" type="button" class="btn-danger">Очистить</button>
-            </div>
+            <fieldset class="group">
+                <legend>Режим</legend>
+                <label><input type="radio" name="mode" value="single" checked> Один отрезок</label>
+                <label><input type="radio" name="mode" value="polyline"> Ломаная (5 точек)</label>
+                <button id="random-btn" type="button">Случайные отрезки</button>
+            </fieldset>
         </section>
 
-        <p id="error-msg" class="error" hidden></p>
+        <!-- Коды концов -->
+        <section class="codes">
+            <h2>Коды концов</h2>
+            <p>A: <span id="code-a">----</span></p>
+            <p>B: <span id="code-b">----</span></p>
+        </section>
 
-        <section class="workspace">
-            <div class="canvas-wrap">
-                <canvas id="canvas" width="480" height="400"></canvas>
-            </div>
+        <!-- Canvas -->
+        <section class="canvas-wrap">
+            <canvas id="canvas" width="700" height="500"></canvas>
+        </section>
 
-            <div class="side">
-                <div class="codes">
-                    <div class="codes__row">
-                        <span>A:</span>
-                        <code id="code-a">0000</code>
-                    </div>
-                    <div class="codes__row">
-                        <span>B:</span>
-                        <code id="code-b">0000</code>
-                    </div>
-                </div>
+        <!-- Таблица итераций -->
+        <section class="iterations">
+            <h2>Таблица итераций (один отрезок)</h2>
+            <table id="iter-table">
+                <thead>
+                    <tr>
+                        <th>Шаг</th>
+                        <th>A</th>
+                        <th>codeA</th>
+                        <th>B</th>
+                        <th>codeB</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
 
-                <div class="table-wrap">
-                    <table id="steps-table" class="steps-table">
-                        <thead>
-                            <tr>
-                                <th>Шаг</th>
-                                <th>A</th>
-                                <th>codeA</th>
-                                <th>B</th>
-                                <th>codeB</th>
-                                <th>Действие</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-
-                <p id="summary" class="summary"></p>
-            </div>
+        <!-- Эксперимент -->
+        <section class="experiment">
+            <h2>Эксперимент со случайными отрезками</h2>
+            <p id="experiment-result">Нажмите «Случайные отрезки».</p>
         </section>
     </main>
 

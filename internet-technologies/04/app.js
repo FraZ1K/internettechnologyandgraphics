@@ -3,28 +3,25 @@
 /* =========================================================
    Конфигурация
    ========================================================= */
-
 const API_URL = 'https://jsonplaceholder.typicode.com/posts';
 const POSTS_LIMIT = 10;
 
 /* =========================================================
-   Состояние приложения
+   Состояние
    ========================================================= */
-
 const state = {
-  posts: [],         // загруженные публикации
-  filter: '',        // строка поиска
-  isLoading: false,  // идёт ли первоначальная загрузка
-  isSaving: false,   // идёт ли POST / PATCH / DELETE
-  error: null,       // общая ошибка загрузки
-  editingId: null,   // null — создание, число — редактирование
-  hasLoaded: false   // была ли успешная загрузка
+  posts: [],
+  filter: '',
+  isLoading: false,
+  isSaving: false,
+  error: null,
+  editingId: null,
+  hasLoaded: false
 };
 
 /* =========================================================
-   Ссылки на DOM
+   DOM
    ========================================================= */
-
 const elements = {
   form: document.getElementById('post-form'),
   formTitle: document.getElementById('form-title'),
@@ -42,19 +39,10 @@ const elements = {
 /* =========================================================
    Сетевой слой
    ========================================================= */
-
 async function request(url, options = {}) {
   const response = await fetch(url, options);
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-
-  // DELETE у JSONPlaceholder возвращает пустое тело
-  if (response.status === 204) {
-    return null;
-  }
-
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (response.status === 204) return null;
   return response.json();
 }
 
@@ -62,7 +50,6 @@ async function loadPosts() {
   state.isLoading = true;
   state.error = null;
   render();
-
   try {
     const posts = await request(`${API_URL}?_limit=${POSTS_LIMIT}`);
     state.posts = posts;
@@ -80,71 +67,47 @@ async function loadPosts() {
 async function createPost(data) {
   const created = await request(API_URL, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      ...data,
-      userId: 1
-    })
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...data, userId: 1 })
   });
-
-  // JSONPlaceholder возвращает объект с новым id
   state.posts = [created, ...state.posts];
 }
 
 async function updatePost(id, data) {
   const updated = await request(`${API_URL}/${id}`, {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-
-  state.posts = state.posts.map(post =>
-    post.id === id ? { ...post, ...updated } : post
-  );
+  state.posts = state.posts.map(post => post.id === id ? { ...post, ...updated } : post);
 }
 
 async function deletePost(id) {
-  await request(`${API_URL}/${id}`, {
-    method: 'DELETE'
-  });
-
+  await request(`${API_URL}/${id}`, { method: 'DELETE' });
   state.posts = state.posts.filter(post => post.id !== id);
 }
 
 /* =========================================================
-   Действия (изменяют состояние и вызывают render)
+   Действия
    ========================================================= */
-
 async function handleSubmit(event) {
   event.preventDefault();
-
   if (state.isSaving) return;
 
   const title = elements.titleInput.value.trim();
   const body = elements.bodyInput.value.trim();
-
   if (!title || !body) {
     showFormError('Заполните заголовок и текст публикации.');
     return;
   }
-
   hideFormError();
-
   state.isSaving = true;
   state.error = null;
   render();
 
   try {
-    if (state.editingId === null) {
-      await createPost({ title, body });
-    } else {
-      await updatePost(state.editingId, { title, body });
-    }
-
+    if (state.editingId === null) await createPost({ title, body });
+    else await updatePost(state.editingId, { title, body });
     resetForm();
   } catch (error) {
     showFormError(`Не удалось сохранить: ${error.message}`);
@@ -156,18 +119,12 @@ async function handleSubmit(event) {
 
 async function handleDelete(id) {
   if (state.isSaving) return;
-
   state.isSaving = true;
   state.error = null;
   render();
-
   try {
     await deletePost(id);
-
-    // если удалили ту запись, которая была в режиме редактирования
-    if (state.editingId === id) {
-      resetForm();
-    }
+    if (state.editingId === id) resetForm();
   } catch (error) {
     state.error = `Не удалось удалить: ${error.message}`;
   } finally {
@@ -200,10 +157,8 @@ function setFilter(value) {
 /* =========================================================
    Производные данные
    ========================================================= */
-
 function getFilteredPosts(posts, filter) {
   if (!filter) return posts;
-
   return posts.filter(post => {
     const title = post.title.toLowerCase();
     const body = post.body.toLowerCase();
@@ -212,15 +167,12 @@ function getFilteredPosts(posts, filter) {
 }
 
 /* =========================================================
-   Создание DOM
+   DOM
    ========================================================= */
-
 function createPostCard(post) {
   const card = document.createElement('article');
   card.className = 'post-card';
-  if (post.id === state.editingId) {
-    card.classList.add('post-card--editing');
-  }
+  if (post.id === state.editingId) card.classList.add('post-card--editing');
 
   const meta = document.createElement('div');
   meta.className = 'post-card__meta';
@@ -252,58 +204,33 @@ function createPostCard(post) {
 
   actions.append(editBtn, deleteBtn);
   card.append(meta, title, body, actions);
-
   return card;
 }
 
 function renderPosts(posts) {
   elements.posts.innerHTML = '';
-
   if (posts.length === 0) return;
-
   const fragment = document.createDocumentFragment();
   posts.forEach(post => fragment.appendChild(createPostCard(post)));
   elements.posts.appendChild(fragment);
 }
 
-/* =========================================================
-   Статус и форма
-   ========================================================= */
-
 function renderStatus() {
   elements.status.innerHTML = '';
-
   if (state.isLoading) {
-    elements.status.appendChild(
-      createStatusMessage('Загрузка...', 'loading')
-    );
+    elements.status.appendChild(createStatusMessage('Загрузка...', 'loading'));
     return;
   }
-
   if (state.error) {
-    elements.status.appendChild(
-      createStatusMessage(state.error, 'error')
-    );
+    elements.status.appendChild(createStatusMessage(state.error, 'error'));
     return;
   }
-
   if (!state.hasLoaded) {
-    elements.status.appendChild(
-      createStatusMessage(
-        'Публикации ещё не загружены. Нажмите «Загрузить».',
-        'empty'
-      )
-    );
+    elements.status.appendChild(createStatusMessage('Публикации ещё не загружены. Нажмите «Загрузить».', 'empty'));
     return;
   }
-
-  if (
-    state.posts.length > 0 &&
-    getFilteredPosts(state.posts, state.filter).length === 0
-  ) {
-    elements.status.appendChild(
-      createStatusMessage('По запросу ничего не найдено.', 'empty')
-    );
+  if (state.posts.length > 0 && getFilteredPosts(state.posts, state.filter).length === 0) {
+    elements.status.appendChild(createStatusMessage('По запросу ничего не найдено.', 'empty'));
   }
 }
 
@@ -325,30 +252,18 @@ function hideFormError() {
 }
 
 /* =========================================================
-   Главная функция render
+   Главный render
    ========================================================= */
-
 function render() {
-  // форма
   const isEditing = state.editingId !== null;
-
-  elements.formTitle.textContent = isEditing
-    ? `Редактирование публикации #${state.editingId}`
-    : 'Новая публикация';
-
-  elements.saveBtn.textContent = isEditing
-    ? 'Сохранить изменения'
-    : 'Сохранить';
-
+  elements.formTitle.textContent = isEditing ? `Редактирование публикации #${state.editingId}` : 'Новая публикация';
+  elements.saveBtn.textContent = isEditing ? 'Сохранить изменения' : 'Сохранить';
   elements.saveBtn.disabled = state.isSaving;
   elements.cancelBtn.hidden = !isEditing;
   elements.cancelBtn.disabled = state.isSaving;
-
-  // панель
   elements.loadBtn.disabled = state.isLoading || state.isSaving;
   elements.filterInput.disabled = !state.hasLoaded || state.isLoading;
 
-  // список и статус
   renderStatus();
 
   if (state.isLoading) {
@@ -361,24 +276,15 @@ function render() {
 }
 
 /* =========================================================
-   Обработчики
+   События
    ========================================================= */
-
 elements.form.addEventListener('submit', handleSubmit);
-
-elements.cancelBtn.addEventListener('click', () => {
-  resetForm();
-});
-
+elements.cancelBtn.addEventListener('click', () => resetForm());
 elements.loadBtn.addEventListener('click', loadPosts);
-
-elements.filterInput.addEventListener('input', event => {
-  setFilter(event.target.value);
-});
+elements.filterInput.addEventListener('input', (e) => setFilter(e.target.value));
 
 /* =========================================================
    Старт
    ========================================================= */
-
 render();
 loadPosts();

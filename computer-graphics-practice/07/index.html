@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лаба 7. Геометрические преобразования</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Редактор геометрических преобразований</h1>
+        <p class="subtitle">Матрицы 3×3 · перенос · масштаб · поворот</p>
+    </header>
+
+    <main class="app">
+        <section class="panel">
+            <fieldset class="group">
+                <legend>Фигура</legend>
+                <select id="shape-select">
+                    <option value="quad" selected>Четырёхугольник</option>
+                    <option value="pentagon">Пятиугольник</option>
+                    <option value="concave">Невыпуклый</option>
+                </select>
+                <button id="reset-shape-btn" type="button">Сбросить фигуру</button>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Параметры</legend>
+                <label>tx <input id="tx" type="number" value="0" step="1"></label>
+                <label>ty <input id="ty" type="number" value="0" step="1"></label>
+                <label>sx <input id="sx" type="number" value="1" step="0.1"></label>
+                <label>sy <input id="sy" type="number" value="1" step="0.1"></label>
+                <label>угол° <input id="angle" type="number" value="0" step="1"></label>
+                <label>cx <input id="cx" type="number" value="200" step="1"></label>
+                <label>cy <input id="cy" type="number" value="150" step="1"></label>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Порядок</legend>
+                <label><input type="radio" name="order" value="TR" checked> T * R (сначала поворот)</label>
+                <label><input type="radio" name="order" value="RT"> R * T (сначала перенос)</label>
+                <button id="apply-btn" type="button">Применить</button>
+                <button id="reset-btn" type="button">Сброс</button>
+            </fieldset>
+        </section>
+
+        <section class="canvas-wrap">
+            <canvas id="canvas" width="700" height="500"></canvas>
+        </section>
+
+        <section class="matrix-info">
+            <h2>Итоговая матрица 3×3</h2>
+            <pre id="matrix-output">—</pre>
+        </section>
+
+        <section class="vertices">
+            <h2>Таблица вершин</h2>
+            <table id="vertex-table">
+                <thead>
+                    <tr>
+                        <th>Вершина</th>
+                        <th>x исходный</th>
+                        <th>y исходный</th>
+                        <th>x новый</th>
+                        <th>y новый</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

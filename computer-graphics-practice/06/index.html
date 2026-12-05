@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лаба 6. Отсечение многоугольника (Сазерленд–Ходжман)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Отсечение многоугольника алгоритмом Сазерленда–Ходжмана</h1>
+        <p class="subtitle">Последовательная обработка LEFT → RIGHT → TOP → BOTTOM</p>
+    </header>
+
+    <main class="app">
+        <!-- Панель управления -->
+        <section class="panel">
+            <fieldset class="group">
+                <legend>Многоугольник</legend>
+                <select id="poly-select">
+                    <option value="inside">Полностью внутри</option>
+                    <option value="outside">Полностью снаружи</option>
+                    <option value="one">Пересекает одну границу</option>
+                    <option value="two">Пересекает две границы</option>
+                    <option value="four" selected>Пересекает все четыре</option>
+                    <option value="vertex">Вершина на границе</option>
+                    <option value="along">Ребро вдоль границы</option>
+                    <option value="concave">Невыпуклый</option>
+                    <option value="empty">Результат пуст</option>
+                </select>
+                <button id="build-btn" type="button">Построить</button>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Окно отсечения</legend>
+                <label>Xmin <input id="xmin" type="number" value="100"></label>
+                <label>Xmax <input id="xmax" type="number" value="500"></label>
+                <label>Ymin <input id="ymin" type="number" value="80"></label>
+                <label>Ymax <input id="ymax" type="number" value="400"></label>
+                <p id="rect-error" class="error" hidden></p>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Этап визуализации</legend>
+                <select id="stage-select">
+                    <option value="source" selected>Исходный</option>
+                    <option value="left">После LEFT</option>
+                    <option value="right">После RIGHT</option>
+                    <option value="top">После TOP</option>
+                    <option value="bottom">После BOTTOM</option>
+                </select>
+            </fieldset>
+        </section>
+
+        <!-- Canvas -->
+        <section class="canvas-wrap">
+            <canvas id="canvas" width="700" height="500"></canvas>
+        </section>
+
+        <!-- Таблица промежуточных результатов -->
+        <section class="stages">
+            <h2>Промежуточные списки вершин</h2>
+            <table id="stage-table">
+                <thead>
+                    <tr>
+                        <th>Этап</th>
+                        <th>Число вершин</th>
+                        <th>Координаты</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

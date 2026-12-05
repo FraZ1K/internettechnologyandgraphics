@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Каталог с поиском</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <h1>Каталог книг</h1>
+        <p>Поиск, сортировка и пагинация на сервере</p>
+    </header>
+
+    <main>
+        <section class="form-section">
+            <h2>Добавить книгу</h2>
+            <form id="book-form">
+                <input type="text" id="title" placeholder="Название" required>
+                <input type="text" id="author" placeholder="Автор" required>
+                <button type="submit">Добавить</button>
+            </form>
+            <p id="message"></p>
+        </section>
+
+        <section class="list-section">
+            <div class="controls">
+                <input type="text" id="search" placeholder="Поиск по названию...">
+                <select id="filter-available">
+                    <option value="">Все</option>
+                    <option value="true">Доступные</option>
+                    <option value="false">Выданные</option>
+                </select>
+                <select id="sort">
+                    <option value="id">По ID</option>
+                    <option value="title">По названию</option>
+                    <option value="year">По году</option>
+                </select>
+                <select id="limit">
+                    <option value="3">3 на странице</option>
+                    <option value="5" selected>5 на странице</option>
+                    <option value="10">10 на странице</option>
+                </select>
+            </div>
+
+            <ul id="book-list"></ul>
+
+            <div class="pagination">
+                <button id="prev-btn">Назад</button>
+                <span id="page-info"></span>
+                <button id="next-btn">Вперёд</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+</html>

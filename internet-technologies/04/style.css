@@ -33,8 +33,6 @@ body {
     padding: 0 24px 48px;
 }
 
-/* --- Форма --- */
-
 .form-section {
     background: #fff;
     border: 1px solid #e5e7eb;
@@ -65,8 +63,7 @@ body {
     color: #6b7280;
 }
 
-.field input,
-.field textarea {
+.field input, .field textarea {
     padding: 10px 12px;
     font-size: 15px;
     font-family: inherit;
@@ -76,8 +73,7 @@ body {
     resize: vertical;
 }
 
-    .field input:focus,
-    .field textarea:focus {
+    .field input:focus, .field textarea:focus {
         border-color: #2563eb;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
@@ -96,8 +92,6 @@ body {
     gap: 10px;
 }
 
-/* --- Кнопки --- */
-
 button {
     padding: 10px 18px;
     font-size: 15px;
@@ -106,7 +100,7 @@ button {
     background: #2563eb;
     color: #fff;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: background 0.15s;
 }
 
     button:hover:not(:disabled) {
@@ -134,8 +128,6 @@ button {
     .btn-danger:hover:not(:disabled) {
         background: #b91c1c;
     }
-
-/* --- Панель управления --- */
 
 .controls {
     display: flex;
@@ -171,8 +163,6 @@ button {
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
-/* --- Статусы --- */
-
 .status {
     margin-bottom: 16px;
 }
@@ -197,8 +187,6 @@ button {
     background: #f3f4f6;
     color: #4b5563;
 }
-
-/* --- Карточки публикаций --- */
 
 .posts {
     display: flex;

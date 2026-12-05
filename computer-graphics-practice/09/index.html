@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лаба 9. Программный 3D-рендерер с Z-буфером</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>Программный 3D-рендерер с Z-буфером</h1>
+        <p class="subtitle">Закраска треугольников через ImageData · проверка глубины</p>
+    </header>
+
+    <main class="app">
+        <section class="panel">
+            <fieldset class="group">
+                <legend>Модель</legend>
+                <select id="model-select">
+                    <option value="cube" selected>Куб (закрашенный)</option>
+                    <option value="pyramid">Пирамида (закрашенная)</option>
+                </select>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Режим</legend>
+                <label><input type="radio" name="render-mode" value="wireframe"> Каркас</label>
+                <label><input type="radio" name="render-mode" value="solid" checked> Закрашенная</label>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Проекция</legend>
+                <label><input type="radio" name="proj" value="ortho" checked> Ортографическая</label>
+                <label><input type="radio" name="proj" value="persp"> Перспективная</label>
+                <label>f <input id="focal" type="number" value="200" step="10"></label>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Поворот</legend>
+                <label>X° <input id="angle-x" type="range" min="-180" max="180" value="20"></label>
+                <span id="angle-x-val">20°</span>
+                <label>Y° <input id="angle-y" type="range" min="-180" max="180" value="30"></label>
+                <span id="angle-y-val">30°</span>
+                <label>Z° <input id="angle-z" type="range" min="-180" max="180" value="0"></label>
+                <span id="angle-z-val">0°</span>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Камера</legend>
+                <label>Масштаб <input id="scale" type="number" value="100" step="10"></label>
+                <label>tz <input id="tz" type="number" value="5" step="0.5"></label>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Управление</legend>
+                <button id="reset-btn" type="button">Сброс</button>
+            </fieldset>
+        </section>
+
+        <section class="canvas-wrap">
+            <canvas id="canvas" width="800" height="600"></canvas>
+        </section>
+
+        <section class="info">
+            <h2>Диагностика</h2>
+            <p id="diag-info">—</p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
