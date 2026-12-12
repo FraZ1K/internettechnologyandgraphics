@@ -2,7 +2,6 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Лаба 10. Освещение 3D-модели</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -16,65 +15,78 @@
         <section class="panel">
             <fieldset class="group">
                 <legend>Модель</legend>
-                <select id="model-select">
+                <select id="model">
                     <option value="cube" selected>Куб</option>
+                    <option value="box">Параллелепипед</option>
                     <option value="pyramid">Пирамида</option>
                 </select>
             </fieldset>
 
             <fieldset class="group">
                 <legend>Режим</legend>
-                <label><input type="radio" name="render-mode" value="wireframe"> Каркас</label>
-                <label><input type="radio" name="render-mode" value="solid" checked> Закрашенная</label>
-            </fieldset>
-
-            <fieldset class="group">
-                <legend>Закраска</legend>
-                <label><input type="radio" name="shading-mode" value="flat" checked> Flat</label>
-                <label><input type="radio" name="shading-mode" value="gouraud"> Gouraud</label>
-            </fieldset>
-
-            <fieldset class="group">
-                <legend>Нормали</legend>
-                <label><input type="radio" name="normals-mode" value="hard" checked> Жёсткие</label>
-                <label><input type="radio" name="normals-mode" value="smooth"> Сглаженные</label>
+                <select id="mode">
+                    <option value="filled" selected>Закрашенная</option>
+                    <option value="wire">Каркас</option>
+                </select>
             </fieldset>
 
             <fieldset class="group">
                 <legend>Проекция</legend>
-                <label><input type="radio" name="proj" value="ortho" checked> Ортографическая</label>
-                <label><input type="radio" name="proj" value="persp"> Перспективная</label>
-                <label>f <input id="focal" type="number" value="200" step="10"></label>
+                <select id="proj">
+                    <option value="persp" selected>Перспективная</option>
+                    <option value="ortho">Ортографическая</option>
+                </select>
             </fieldset>
 
             <fieldset class="group">
-                <legend>Свет</legend>
-                <label>ambient <input id="ambient" type="number" value="0.2" step="0.1" min="0" max="1"></label>
-                <label>strength <input id="strength" type="number" value="0.8" step="0.1" min="0" max="1"></label>
-                <label>Lx <input id="lx" type="number" value="0.5" step="0.1"></label>
-                <label>Ly <input id="ly" type="number" value="0.5" step="0.1"></label>
-                <label>Lz <input id="lz" type="number" value="1" step="0.1"></label>
+                <legend>Закраска</legend>
+                <select id="shading">
+                    <option value="flat" selected>Flat</option>
+                    <option value="gouraud">Gouraud</option>
+                </select>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Нормали</legend>
+                <select id="normals">
+                    <option value="hard" selected>Жёсткие</option>
+                    <option value="smooth">Сглаженные</option>
+                </select>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Цвет</legend>
+                <input type="color" id="baseColor" value="#00FF00">
             </fieldset>
 
             <fieldset class="group">
                 <legend>Поворот</legend>
-                <label>X° <input id="angle-x" type="range" min="-180" max="180" value="20"></label>
-                <span id="angle-x-val">20°</span>
-                <label>Y° <input id="angle-y" type="range" min="-180" max="180" value="30"></label>
-                <span id="angle-y-val">30°</span>
-                <label>Z° <input id="angle-z" type="range" min="-180" max="180" value="0"></label>
-                <span id="angle-z-val">0°</span>
+                <label>X° <input id="rx" type="range" min="-180" max="180" value="25"></label>
+                <label>Y° <input id="ry" type="range" min="-180" max="180" value="35"></label>
+                <label>Z° <input id="rz" type="range" min="-180" max="180" value="0"></label>
             </fieldset>
 
             <fieldset class="group">
                 <legend>Камера</legend>
-                <label>Масштаб <input id="scale" type="number" value="100" step="10"></label>
-                <label>tz <input id="tz" type="number" value="5" step="0.5"></label>
+                <label>scale <input id="scale" type="number" value="1" step="0.1"></label>
+                <label>tz <input id="tz" type="number" value="6" step="0.5"></label>
+                <label>focal <input id="focal" type="number" value="300" step="10"></label>
+                <label>orthoScale <input id="orthoScale" type="number" value="120" step="10"></label>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Свет</legend>
+                <label>ambient <input id="ambient" type="number" value="0.15" step="0.05" min="0" max="1"></label>
+                <label>strength <input id="strength" type="number" value="0.85" step="0.05" min="0" max="1"></label>
+                <label>Lx <input id="lx" type="number" value="0.5" step="0.1"></label>
+                <label>Ly <input id="ly" type="number" value="0.7" step="0.1"></label>
+                <label>Lz <input id="lz" type="number" value="0.5" step="0.1"></label>
             </fieldset>
 
             <fieldset class="group">
                 <legend>Управление</legend>
-                <button id="reset-btn" type="button">Сброс</button>
+                <button id="play" type="button">Вращение</button>
+                <button id="reset" type="button">Сброс</button>
             </fieldset>
         </section>
 
@@ -83,8 +95,9 @@
         </section>
 
         <section class="info">
-            <h2>Диагностика (грань 0)</h2>
-            <p id="diag-info">—</p>
+            <h2>Диагностика</h2>
+            <pre id="stats">—</pre>
+            <pre id="lightInfo">—</pre>
         </section>
     </main>
 

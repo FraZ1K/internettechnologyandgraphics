@@ -1,37 +1,80 @@
 ﻿'use strict';
 
 /* =========================================================
-   Canvas и контекст
+   Модели (вершины + грани)
    ========================================================= */
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-const width = canvas.width;
-const height = canvas.height;
-
-const els = {
-  modelSelect: document.getElementById('model-select'),
-  focal: document.getElementById('focal'),
-  ambient: document.getElementById('ambient'),
-  strength: document.getElementById('strength'),
-  lx: document.getElementById('lx'),
-  ly: document.getElementById('ly'),
-  lz: document.getElementById('lz'),
-  angleX: document.getElementById('angle-x'),
-  angleY: document.getElementById('angle-y'),
-  angleZ: document.getElementById('angle-z'),
-  angleXVal: document.getElementById('angle-x-val'),
-  angleYVal: document.getElementById('angle-y-val'),
-  angleZVal: document.getElementById('angle-z-val'),
-  scale: document.getElementById('scale'),
-  tz: document.getElementById('tz'),
-  resetBtn: document.getElementById('reset-btn'),
-  diagInfo: document.getElementById('diag-info')
+const MODELS = {
+  cube: {
+    vertices: [
+      { x: -1, y: -1, z: -1 }, { x: 1, y: -1, z: -1 },
+      { x: 1, y: 1, z: -1 },  { x: -1, y: 1, z: -1 },
+      { x: -1, y: -1, z: 1 },  { x: 1, y: -1, z: 1 },
+      { x: 1, y: 1, z: 1 },   { x: -1, y: 1, z: 1 }
+    ],
+    edges: [
+      [0,1],[1,2],[2,3],[3,0],
+      [4,5],[5,6],[6,7],[7,4],
+      [0,4],[1,5],[2,6],[3,7]
+    ],
+    quads: [
+      [0, 3, 2, 1], [4, 5, 6, 7],
+      [0, 1, 5, 4], [3, 7, 6, 2],
+      [0, 4, 7, 3], [1, 2, 6, 5]
+    ],
+    colors: [
+      [0, 255, 0], [0, 255, 0], [0, 255, 0],
+      [0, 255, 0], [0, 255, 0], [0, 255, 0]
+    ]
+  },
+  box: {
+    vertices: [
+      { x: -1.5, y: -0.7, z: -0.5 }, { x: 1.5, y: -0.7, z: -0.5 },
+      { x: 1.5, y: 0.7, z: -0.5 },   { x: -1.5, y: 0.7, z: -0.5 },
+      { x: -1.5, y: -0.7, z: 0.5 },  { x: 1.5, y: -0.7, z: 0.5 },
+      { x: 1.5, y: 0.7, z: 0.5 },    { x: -1.5, y: 0.7, z: 0.5 }
+    ],
+    edges: [
+      [0,1],[1,2],[2,3],[3,0],
+      [4,5],[5,6],[6,7],[7,4],
+      [0,4],[1,5],[2,6],[3,7]
+    ],
+    quads: [
+      [0, 3, 2, 1], [4, 5, 6, 7],
+      [0, 1, 5, 4], [3, 7, 6, 2],
+      [0, 4, 7, 3], [1, 2, 6, 5]
+    ],
+    colors: [
+      [0, 255, 0], [0, 255, 0], [0, 255, 0],
+      [0, 255, 0], [0, 255, 0], [0, 255, 0]
+    ]
+  },
+  pyramid: {
+    vertices: [
+      { x: -1, y: -1, z: -1 }, { x: 1, y: -1, z: -1 },
+      { x: 1, y: -1, z: 1 },   { x: -1, y: -1, z: 1 },
+      { x: 0, y: 1.2, z: 0 }
+    ],
+    edges: [
+      [0,1],[1,2],[2,3],[3,0],
+      [0,4],[1,4],[2,4],[3,4]
+    ],
+    quads: [[0, 1, 2, 3]],
+    triangles: [
+      [0, 4, 1], [1, 4, 2], [2, 4, 3], [3, 4, 0]
+    ],
+    colors: [
+      [220, 100, 100], // основание
+      [100, 220, 100], [100, 100, 220], [220, 220, 100], [220, 100, 220]
+    ]
+  }
 };
 
 /* =========================================================
    Векторная математика
    ========================================================= */
-function sub(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
+function sub(a, b) { return { x: a.x-b.x, y: a.y-b.y, z: a.z-b.z }; }
+function add(a, b) { return { x: a.x+b.x, y: a.y+b.y, z: a.z+b.z }; }
+function scaleV(v, k) { return { x: v.x*k, y: v.y*k, z: v.z*k }; }
 function dot(a, b) { return a.x*b.x + a.y*b.y + a.z*b.z; }
 function cross(a, b) {
   return {
@@ -40,77 +83,29 @@ function cross(a, b) {
     z: a.x*b.y - a.y*b.x
   };
 }
+function len(v) { return Math.hypot(v.x, v.y, v.z); }
 function normalize(v) {
-  const d = Math.hypot(v.x, v.y, v.z);
+  const d = len(v);
   return d < 1e-12 ? null : { x: v.x/d, y: v.y/d, z: v.z/d };
 }
 function faceNormal(a, b, c) {
   return normalize(cross(sub(b, a), sub(c, a)));
 }
 
-/* =========================================================
-   Освещение
-   ========================================================= */
-function lambert(n, l, ambient, strength) {
-  const nn = normalize(n), ll = normalize(l);
-  if (!nn || !ll) return ambient;
-  return Math.max(0, Math.min(1, ambient + strength * Math.max(0, dot(nn, ll))));
-}
-function shadeColor(rgb, intensity) {
-  return rgb.map(v => Math.round(Math.max(0, Math.min(255, v * intensity))));
-}
-
-/* =========================================================
-   Модели (вершины + треугольники)
-   ========================================================= */
-const MODELS = {
-  cube: {
-    vertices: [
-      { x: -1, y: -1, z: -1 }, { x:  1, y: -1, z: -1 },
-      { x:  1, y:  1, z: -1 }, { x: -1, y:  1, z: -1 },
-      { x: -1, y: -1, z:  1 }, { x:  1, y: -1, z:  1 },
-      { x:  1, y:  1, z:  1 }, { x: -1, y:  1, z:  1 }
-    ],
-    quads: [
-      [0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4],
-      [3, 7, 6, 2], [0, 4, 7, 3], [1, 2, 6, 5]
-    ],
-    colors: [
-      [220, 100, 100], [100, 220, 100], [100, 100, 220],
-      [220, 220, 100], [100, 220, 220], [220, 100, 220]
-    ],
-    edges: [
-      [0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]
-    ]
-  },
-  pyramid: {
-    vertices: [
-      { x:  0, y: -1, z:  0 }, // 0 вершина
-      { x: -1, y:  1, z: -1 }, // 1
-      { x:  1, y:  1, z: -1 }, // 2
-      { x:  1, y:  1, z:  1 }, // 3
-      { x: -1, y:  1, z:  1 }  // 4
-    ],
-    quads: [
-      [1, 2, 3, 4] // основание
-    ],
-    triangles: [
-      [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1]
-    ],
-    colors: [
-      [220, 100, 100], // основание
-      [100, 220, 100], [100, 100, 220], [220, 220, 100], [220, 100, 220]
-    ],
-    edges: [
-      [0,1],[0,2],[0,3],[0,4],[1,2],[2,3],[3,4],[4,1]
-    ]
+// Усреднение нормалей для сглаженного Gouraud
+function averagedNormals(vertices, triangles) {
+  const sums = vertices.map(() => ({ x:0, y:0, z:0 }));
+  for (const [ia, ib, ic] of triangles) {
+    const n = cross(sub(vertices[ib], vertices[ia]), sub(vertices[ic], vertices[ia]));
+    for (const id of [ia, ib, ic]) {
+      sums[id].x += n.x; sums[id].y += n.y; sums[id].z += n.z;
+    }
   }
-};
-
-let model = MODELS.cube;
+  return sums.map(normalize);
+}
 
 /* =========================================================
-   Матрицы 4×4
+   Матрицы
    ========================================================= */
 function translation3D(tx, ty, tz) {
   return [[1,0,0,tx],[0,1,0,ty],[0,0,1,tz],[0,0,0,1]];
@@ -118,387 +113,440 @@ function translation3D(tx, ty, tz) {
 function scaling3D(sx, sy, sz) {
   return [[sx,0,0,0],[0,sy,0,0],[0,0,sz,0],[0,0,0,1]];
 }
-function rotationX(deg) {
-  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+function rotationX(d) {
+  const r=d*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
   return [[1,0,0,0],[0,c,-s,0],[0,s,c,0],[0,0,0,1]];
 }
-function rotationY(deg) {
-  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+function rotationY(d) {
+  const r=d*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
   return [[c,0,s,0],[0,1,0,0],[-s,0,c,0],[0,0,0,1]];
 }
-function rotationZ(deg) {
-  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+function rotationZ(d) {
+  const r=d*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
   return [[c,-s,0,0],[s,c,0,0],[0,0,1,0],[0,0,0,1]];
 }
 function multiply4(a, b) {
-  const r = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
-  for (let i=0; i<4; i++) for (let j=0; j<4; j++) for (let k=0; k<4; k++) r[i][j] += a[i][k]*b[k][j];
+  const r = Array.from({length:4},()=>[0,0,0,0]);
+  for (let i=0;i<4;i++) for (let j=0;j<4;j++) for (let k=0;k<4;k++) r[i][j] += a[i][k]*b[k][j];
   return r;
 }
 function transform3D(m, p) {
-  const v = [p.x, p.y, p.z, 1], r = [0,0,0,0];
-  for (let i=0; i<4; i++) for (let j=0; j<4; j++) r[i] += m[i][j]*v[j];
-  return { x: r[0], y: r[1], z: r[2], w: r[3] };
+  const v=[p.x,p.y,p.z,1], r=[0,0,0,0];
+  for (let i=0;i<4;i++) for (let j=0;j<4;j++) r[i] += m[i][j]*v[j];
+  return { x:r[0], y:r[1], z:r[2], w:r[3] };
+}
+function buildModelMatrix(s) {
+  const T=translation3D(0,0,s.tz);
+  const Rz=rotationZ(s.rz);
+  const Ry=rotationY(s.ry);
+  const Rx=rotationX(s.rx);
+  const S=scaling3D(s.scale,s.scale,s.scale);
+  return multiply4(T, multiply4(Rz, multiply4(Ry, multiply4(Rx, S))));
 }
 
 /* =========================================================
    Проекции и отсечение
    ========================================================= */
-function projectOrtho(p, width, height, scale) {
-  return { x: width/2 + p.x*scale, y: height/2 - p.y*scale, z: p.z };
-}
-function projectPerspective(p, width, height, focal) {
+function projectPerspective(p, W, H, focal) {
   if (p.z <= 0) return null;
-  return { x: width/2 + focal*p.x/p.z, y: height/2 - focal*p.y/p.z, z: p.z };
+  return { x: W/2 + focal*p.x/p.z, y: H/2 - focal*p.y/p.z, z: p.z };
+}
+function projectOrtho(p, W, H, orthoScale) {
+  return { x: W/2 + p.x*orthoScale, y: H/2 - p.y*orthoScale, z: p.z };
 }
 
-function cutNear(a, b, near) {
+function cutNearWithAttr(a, b, near) {
   const t = (near - a.z) / (b.z - a.z);
-  return { x: a.x + t*(b.x-a.x), y: a.y + t*(b.y-a.y), z: near };
+  return {
+    x: a.x + t*(b.x - a.x), y: a.y + t*(b.y - a.y), z: near,
+    intensity: (a.intensity !== undefined && b.intensity !== undefined)
+      ? a.intensity + t*(b.intensity - a.intensity) : undefined
+  };
 }
-
-function clipPolygonNear(vertices, near) {
+function clipPolygonNear(vertices, near = 0.1) {
   const out = [];
-  for (let i=0; i<vertices.length; i++) {
-    const a = vertices[i], b = vertices[(i+1)%vertices.length];
+  const n = vertices.length;
+  for (let i = 0; i < n; i++) {
+    const a = vertices[i], b = vertices[(i+1)%n];
     const inA = a.z >= near, inB = b.z >= near;
     if (inA && inB) out.push(b);
-    else if (inA && !inB) out.push(cutNear(a, b, near));
-    else if (!inA && inB) out.push(cutNear(a, b, near), b);
+    else if (inA && !inB) out.push(cutNearWithAttr(a, b, near));
+    else if (!inA && inB) out.push(cutNearWithAttr(a, b, near), b);
   }
   return out;
 }
+function triangulateFan(pts) {
+  const r = [];
+  for (let i = 1; i + 1 < pts.length; i++) r.push([pts[0], pts[i], pts[i+1]]);
+  return r;
+}
 
-function triangulateFan(points) {
-  const res = [];
-  for (let i=1; i+1 < points.length; i++) res.push([points[0], points[i], points[i+1]]);
-  return res;
+/* =========================================================
+   Освещение и закраска
+   ========================================================= */
+function lambert(n, l, ambient, strength) {
+  const nn = normalize(n), ll = normalize(l);
+  if (!nn || !ll) return ambient;
+  const d = Math.max(0, dot(nn, ll));
+  return Math.max(0, Math.min(1, ambient + strength*d));
+}
+function shadeColor(rgb, intensity) {
+  return rgb.map(v => Math.round(Math.max(0, Math.min(255, v*intensity))));
+}
+
+function getModelTriangles(model) {
+  if (model.triangles) return model.triangles;
+  return model.quads.flatMap(([a,b,c,d]) => [[a,b,c],[a,c,d]]);
 }
 
 /* =========================================================
    Растеризация
    ========================================================= */
-function edge(a, b, p) {
-  return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+function putPixel(pixels, width, x, y, color) {
+  const o = 4*(y*width + x);
+  pixels[o] = color[0]; pixels[o+1] = color[1]; pixels[o+2] = color[2]; pixels[o+3] = 255;
+}
+function edgeFn(a, b, p) {
+  return (b.x-a.x)*(p.y-a.y) - (b.y-a.y)*(p.x-a.x);
 }
 function barycentric(a, b, c, p) {
-  const area = edge(a, b, c);
+  const area = edgeFn(a, b, c);
   if (Math.abs(area) < 1e-12) return null;
-  const wa = edge(b, c, p) / area;
-  const wb = edge(c, a, p) / area;
-  const wc = edge(a, b, p) / area;
-  return { wa, wb, wc };
+  return { wa: edgeFn(b, c, p)/area, wb: edgeFn(c, a, p)/area, wc: edgeFn(a, b, p)/area };
 }
-
-function depthAt(w, a, b, c, persp) {
-  if (!persp) return w.wa*a.z + w.wb*b.z + w.wc*c.z;
+function depthAt(w, a, b, c, perspective) {
+  if (!perspective) return w.wa*a.z + w.wb*b.z + w.wc*c.z;
   const invZ = w.wa/a.z + w.wb/b.z + w.wc/c.z;
-  return 1 / invZ;
+  return 1/invZ;
 }
-
-function intensityAt(w, a, b, c, persp) {
-  if (!persp) {
-    return w.wa * a.intensity + w.wb * b.intensity + w.wc * c.intensity;
-  }
+function intensityAt(w, a, b, c, perspective) {
+  if (!perspective) return w.wa*a.intensity + w.wb*b.intensity + w.wc*c.intensity;
   const den = w.wa/a.z + w.wb/b.z + w.wc/c.z;
   if (den <= 0) return null;
-  return (w.wa * a.intensity / a.z + w.wb * b.intensity / b.z + w.wc * c.intensity / c.z) / den;
+  return (w.wa*a.intensity/a.z + w.wb*b.intensity/b.z + w.wc*c.intensity/c.z) / den;
 }
 
-function rasterTriangleFlat(a, b, c, color, image, depthBuffer, isPersp) {
-  const left = Math.max(0, Math.floor(Math.min(a.x, b.x, c.x)));
-  const right = Math.min(width - 1, Math.ceil(Math.max(a.x, b.x, c.x)));
-  const top = Math.max(0, Math.floor(Math.min(a.y, b.y, c.y)));
-  const bottom = Math.min(height - 1, Math.ceil(Math.max(a.y, b.y, c.y)));
+function rasterTriangle(a, b, c, shading, perspective, image, depth, stats) {
+  const W = image.width, H = image.height;
+  const left = Math.max(0, Math.floor(Math.min(a.x,b.x,c.x)));
+  const right = Math.min(W-1, Math.ceil(Math.max(a.x,b.x,c.x)));
+  const top = Math.max(0, Math.floor(Math.min(a.y,b.y,c.y)));
+  const bottom = Math.min(H-1, Math.ceil(Math.max(a.y,b.y,c.y)));
+  const eps = 1e-9;
 
   for (let y = top; y <= bottom; y++) {
     for (let x = left; x <= right; x++) {
-      const w = barycentric(a, b, c, { x: x + 0.5, y: y + 0.5 });
+      const w = barycentric(a, b, c, { x: x+0.5, y: y+0.5 });
       if (!w) return;
-      if (w.wa < -1e-9 || w.wb < -1e-9 || w.wc < -1e-9) continue;
+      if (w.wa < -eps || w.wb < -eps || w.wc < -eps) continue;
 
-      const z = depthAt(w, a, b, c, isPersp);
+      const z = depthAt(w, a, b, c, perspective);
       if (!Number.isFinite(z) || z <= 0) continue;
+      const idx = y*W + x;
+      if (z >= depth[idx]) continue;
 
-      const idx = y * width + x;
-      if (z < depthBuffer[idx]) {
-        depthBuffer[idx] = z;
-        const offset = 4 * idx;
-        image.data[offset]     = color[0];
-        image.data[offset + 1] = color[1];
-        image.data[offset + 2] = color[2];
-        image.data[offset + 3] = 255;
+      let color;
+      if (shading.mode === 'flat') {
+        color = shading.color; 
+      } else {
+        const I = intensityAt(w, a, b, c, perspective);
+        if (I === null) continue;
+        color = shadeColor(shading.baseRgb, I);
       }
-    }
-  }
-}
-
-function rasterTriangleGouraud(a, b, c, baseColor, image, depthBuffer, isPersp) {
-  const left = Math.max(0, Math.floor(Math.min(a.x, b.x, c.x)));
-  const right = Math.min(width - 1, Math.ceil(Math.max(a.x, b.x, c.x)));
-  const top = Math.max(0, Math.floor(Math.min(a.y, b.y, c.y)));
-  const bottom = Math.min(height - 1, Math.ceil(Math.max(a.y, b.y, c.y)));
-
-  for (let y = top; y <= bottom; y++) {
-    for (let x = left; x <= right; x++) {
-      const w = barycentric(a, b, c, { x: x + 0.5, y: y + 0.5 });
-      if (!w) return;
-      if (w.wa < -1e-9 || w.wb < -1e-9 || w.wc < -1e-9) continue;
-
-      const z = depthAt(w, a, b, c, isPersp);
-      if (!Number.isFinite(z) || z <= 0) continue;
-
-      const intensity = intensityAt(w, a, b, c, isPersp);
-      if (intensity === null) continue;
-
-      const idx = y * width + x;
-      if (z < depthBuffer[idx]) {
-        depthBuffer[idx] = z;
-        const color = shadeColor(baseColor, intensity);
-        const offset = 4 * idx;
-        image.data[offset]     = color[0];
-        image.data[offset + 1] = color[1];
-        image.data[offset + 2] = color[2];
-        image.data[offset + 3] = 255;
-      }
+      depth[idx] = z;
+      putPixel(image.data, W, x, y, color);
+      stats.pixelsPassed++;
     }
   }
 }
 
 /* =========================================================
-   Основная логика
+   Инициализация и UI
    ========================================================= */
-function buildModelMatrix() {
-  const ax = +els.angleX.value, ay = +els.angleY.value, az = +els.angleZ.value;
-  const s = +els.scale.value, tz = +els.tz.value;
+const canvas = document.querySelector('#canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const image = ctx.createImageData(W, H);
+const depthBuffer = new Float64Array(W*H);
 
-  const S = scaling3D(s/100, s/100, s/100);
-  const Rx = rotationX(ax), Ry = rotationY(ay), Rz = rotationZ(az);
-  const T = translation3D(0, 0, tz);
+const els = {
+  model: document.querySelector('#model'),
+  mode: document.querySelector('#mode'),
+  proj: document.querySelector('#proj'),
+  shading: document.querySelector('#shading'),
+  normals: document.querySelector('#normals'),
+  rx: document.querySelector('#rx'), ry: document.querySelector('#ry'), rz: document.querySelector('#rz'),
+  scale: document.querySelector('#scale'), tz: document.querySelector('#tz'),
+  focal: document.querySelector('#focal'), orthoScale: document.querySelector('#orthoScale'),
+  baseColor: document.querySelector('#baseColor'),
+  lx: document.querySelector('#lx'), ly: document.querySelector('#ly'), lz: document.querySelector('#lz'),
+  ambient: document.querySelector('#ambient'), strength: document.querySelector('#strength'),
+  play: document.querySelector('#play'), reset: document.querySelector('#reset'),
+  stats: document.querySelector('#stats'),
+  lightInfo: document.querySelector('#lightInfo')
+};
 
-  return multiply4(T, multiply4(Rz, multiply4(Ry, multiply4(Rx, S))));
-}
+const DEFAULTS = {
+  model: 'cube', mode: 'filled', proj: 'persp',
+  shading: 'flat', normals: 'hard',
+  rx: 25, ry: 35, rz: 0, scale: 1, tz: 6,
+  focal: 300, orthoScale: 120,
+  baseColor: '#00FF00',
+  lx: 0.5, ly: 0.7, lz: 0.5,
+  ambient: 0.15, strength: 0.85
+};
 
-function getLightDirection() {
-  return {
-    x: +els.lx.value,
-    y: +els.ly.value,
-    z: +els.lz.value
-  };
-}
+let state = { ...DEFAULTS };
+let playing = false, lastTime = null;
 
-function drawWireframe(points3D, isPersp, focal, scale) {
-  ctx.clearRect(0, 0, width, height);
-  ctx.strokeStyle = '#2563eb';
-  ctx.lineWidth = 2;
-
-  model.edges.forEach(([i1, i2]) => {
-    let a = points3D[i1];
-    let b = points3D[i2];
-
-    if (a.z < 0.1 && b.z < 0.1) return;
-    if (a.z < 0.1) {
-      const t = (0.1 - a.z) / (b.z - a.z);
-      a = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y), z: 0.1 };
-    } else if (b.z < 0.1) {
-      const t = (0.1 - b.z) / (a.z - b.z);
-      b = { x: b.x + t * (a.x - b.x), y: b.y + t * (a.y - b.y), z: 0.1 };
-    }
-
-    const pa = isPersp ? projectPerspective(a, width, height, focal) : projectOrtho(a, width, height, scale);
-    const pb = isPersp ? projectPerspective(b, width, height, focal) : projectOrtho(b, width, height, scale);
-
-    if (pa && pb) {
-      ctx.beginPath();
-      ctx.moveTo(pa.x, pa.y);
-      ctx.lineTo(pb.x, pb.y);
-      ctx.stroke();
-    }
-  });
-
-  els.diagInfo.textContent = 'Режим: Каркас';
-}
-
-function drawSolid(points3D, isPersp, focal, scale) {
-  const image = ctx.createImageData(width, height);
-  const depthBuffer = new Float64Array(width * height);
-  depthBuffer.fill(Infinity);
-
-  for (let i = 0; i < image.data.length; i += 4) {
-    image.data[i] = 250;
-    image.data[i+1] = 251;
-    image.data[i+2] = 255;
-    image.data[i+3] = 255;
+function clearBuffers() {
+  const px = image.data;
+  for (let i = 0; i < px.length; i += 4) {
+    px[i] = 245; px[i+1] = 245; px[i+2] = 245; px[i+3] = 255;
   }
+  depthBuffer.fill(Infinity);
+}
 
-  const ambient = +els.ambient.value;
-  const strength = +els.strength.value;
-  const lightDir = getLightDirection();
-  const shadingMode = document.querySelector('input[name="shading-mode"]:checked').value;
-  const normalsMode = document.querySelector('input[name="normals-mode"]:checked').value;
+function drawScene() {
+  clearBuffers();
 
-  // Собираем треугольники
-  let allTriangles = [];
-  if (model.triangles) {
-    model.triangles.forEach((tri, i) => {
-      const color = model.colors[i + 1] || [150, 150, 150];
-      allTriangles.push({ indices: tri, color });
+  const model = MODELS[state.model];
+  const M = buildModelMatrix(state);
+  const points3D = model.vertices.map(v => transform3D(M, v));
+
+  const projectFn = (p) => state.proj === 'persp'
+    ? projectPerspective(p, W, H, state.focal)
+    : projectOrtho(p, W, H, state.orthoScale);
+  const perspective = state.proj === 'persp';
+  const lightDir = { x: state.lx, y: state.ly, z: state.lz };
+  const stats = { trianglesAfterClip: 0, pixelsPassed: 0 };
+
+  // Предрасчет усредненных нормалей для Gouraud
+  let vertexNormals = null;
+  if (state.shading === 'gouraud' && state.normals === 'smooth') {
+    const trisIndices = getModelTriangles(model);
+    const localNormals = averagedNormals(model.vertices, trisIndices);
+    const M3 = M.map(row => row.slice(0,3));
+    vertexNormals = localNormals.map(n => {
+      if (!n) return null;
+      const tn = {
+        x: M3[0][0]*n.x + M3[0][1]*n.y + M3[0][2]*n.z,
+        y: M3[1][0]*n.x + M3[1][1]*n.y + M3[1][2]*n.z,
+        z: M3[2][0]*n.x + M3[2][1]*n.y + M3[2][2]*n.z
+      };
+      return normalize(tn);
     });
   }
-  model.quads.forEach((quad, i) => {
-    const tris = [[quad[0],quad[1],quad[2]], [quad[0],quad[2],quad[3]]];
-    const color = model.colors[i] || [150, 150, 150];
-    tris.forEach(t => allTriangles.push({ indices: t, color }));
-  });
 
-  let triCount = 0;
-  let diagText = '';
+  if (state.mode === 'filled') {
+    // Сначала рисуем грани (quads), чтобы у куба не было диагональных швов
+    if (model.quads) {
+      for (let q = 0; q < model.quads.length; q++) {
+        const quad = model.quads[q];
+        const baseColor = model.colors ? model.colors[q] : [200, 200, 200];
 
-  allTriangles.forEach((tri, tIndex) => {
-    const v0 = points3D[tri.indices[0]];
-    const v1 = points3D[tri.indices[1]];
-    const v2 = points3D[tri.indices[2]];
-
-    // Отсечение по near
-    const clipped = clipPolygonNear([v0, v1, v2], 0.1);
-    if (clipped.length < 3) return;
-
-    const tris = triangulateFan(clipped);
-
-    for (const t of tris) {
-      // Вычисляем нормаль для Flat
-      let n = null;
-      if (shadingMode === 'flat') {
-        n = faceNormal(t[0], t[1], t[2]);
-      }
-
-      // Вычисляем интенсивности для вершин (Gouraud)
-      // В реальном Gouraud нормали усредняются по соседним граням.
-      // Здесь для простоты берем нормаль текущей грани (жесткие) или усредненную (сглаженные).
-      
-      // Подготовка вершин для проекции
-      const pA = isPersp ? projectPerspective(t[0], width, height, focal) : projectOrtho(t[0], width, height, scale);
-      const pB = isPersp ? projectPerspective(t[1], width, height, focal) : projectOrtho(t[1], width, height, scale);
-      const pC = isPersp ? projectPerspective(t[2], width, height, focal) : projectOrtho(t[2], width, height, scale);
-
-      if (!pA || !pB || !pC) continue;
-
-      if (shadingMode === 'flat') {
-        if (!n) continue;
-        const brightness = lambert(n, lightDir, ambient, strength);
-        const color = shadeColor(tri.color, brightness);
-        rasterTriangleFlat(pA, pB, pC, color, image, depthBuffer, isPersp);
-
-        if (tIndex === 0) {
-          const ndotl = dot(n, normalize(lightDir) || {x:0,y:0,z:0});
-          diagText = `Нормаль N: (${n.x.toFixed(2)}, ${n.y.toFixed(2)}, ${n.z.toFixed(2)})\n` +
-                     `Свет L: (${lightDir.x.toFixed(2)}, ${lightDir.y.toFixed(2)}, ${lightDir.z.toFixed(2)})\n` +
-                     `N·L: ${ndotl.toFixed(3)}\n` +
-                     `Интенсивность: ${brightness.toFixed(3)}\n` +
-                     `Цвет: rgb(${color[0]}, ${color[1]}, ${color[2]})`;
-        }
-      } else {
-        // Gouraud
-        // Для учебной модели: если "жесткие" - используем нормаль грани для всех вершин (эффект как у Flat, но интерполируется)
-        // Если "сглаженные" - усредняем нормали.
-        // Для простоты куба жесткие нормали = нормаль грани.
+        const vA = points3D[quad[0]], vB = points3D[quad[1]], vC = points3D[quad[2]];
+        const fn = faceNormal(vA, vB, vC);
         
-        let nA = n, nB = n, nC = n;
-        
-        // Если сглаженные, усредняем нормали соседних граней (для куба это просто сгладит углы, если вершины общие)
-        // Для простоты кода в этой лабе мы просто используем нормаль грани для жестких 
-        // и нормаль от центра объекта для сглаженных (это простой трюк для визуализации).
-        
-        if (normalsMode === 'smooth') {
-          // Псевдо-сглаживание: нормаль = нормализованный вектор от центра к вершине
-          nA = normalize(t[0]) || n;
-          nB = normalize(t[1]) || n;
-          nC = normalize(t[2]) || n;
+        let shading;
+        if (state.shading === 'flat') {
+          const I = fn ? lambert(fn, lightDir, state.ambient, state.strength) : state.ambient;
+          shading = { mode: 'flat', color: shadeColor(baseColor, I) };
+          if (q === 0) updateLightInfo(fn, lightDir, I, shading.color, state);
+        } else {
+          // Gouraud для quads (разбиваем на треугольники с интенсивностями вершин)
+          const triIndices = [[quad[0], quad[1], quad[2]], [quad[0], quad[2], quad[3]]];
+          for (const tri of triIndices) {
+            const t3 = tri.map(i => ({ ...points3D[i] }));
+            if (state.normals === 'smooth' && vertexNormals) {
+              t3[0].intensity = lambert(vertexNormals[tri[0]], lightDir, state.ambient, state.strength);
+              t3[1].intensity = lambert(vertexNormals[tri[1]], lightDir, state.ambient, state.strength);
+              t3[2].intensity = lambert(vertexNormals[tri[2]], lightDir, state.ambient, state.strength);
+            } else {
+              const I = lambert(fn, lightDir, state.ambient, state.strength);
+              t3[0].intensity = I; t3[1].intensity = I; t3[2].intensity = I;
+            }
+            const clipped = clipPolygonNear(t3, 0.1);
+            if (clipped.length < 3) continue;
+            const subTris = triangulateFan(clipped);
+            for (const [a3, b3, c3] of subTris) {
+              const pa = projectFn(a3), pb = projectFn(b3), pc = projectFn(c3);
+              if (!pa || !pb || !pc) continue;
+              pa.intensity = a3.intensity; pb.intensity = b3.intensity; pc.intensity = c3.intensity;
+              rasterTriangle(pa, pb, pc, { mode: 'gouraud', baseRgb: baseColor }, perspective, image, depthBuffer, stats);
+              stats.trianglesAfterClip++;
+            }
+          }
+          continue; // Пропускаем логику Flat для этой грани
         }
 
-        const iA = lambert(nA, lightDir, ambient, strength);
-        const iB = lambert(nB, lightDir, ambient, strength);
-        const iC = lambert(nC, lightDir, ambient, strength);
-
-        pA.intensity = iA;
-        pB.intensity = iB;
-        pC.intensity = iC;
-
-        rasterTriangleGouraud(pA, pB, pC, tri.color, image, depthBuffer, isPersp);
-
-        if (tIndex === 0) {
-          diagText = `Режим: Gouraud (${normalsMode === 'smooth' ? 'сглаженные' : 'жёсткие'})\n` +
-                     `Интенсивности вершин: ${iA.toFixed(2)}, ${iB.toFixed(2)}, ${iC.toFixed(2)}`;
+        // Flat: разбиваем quad на 2 треугольника
+        const subTris = [[quad[0], quad[1], quad[2]], [quad[0], quad[2], quad[3]]];
+        for (const tri of subTris) {
+          const t3 = tri.map(i => ({ ...points3D[i] }));
+          const clipped = clipPolygonNear(t3, 0.1);
+          if (clipped.length < 3) continue;
+          const fanTris = triangulateFan(clipped);
+          for (const [a3, b3, c3] of fanTris) {
+            const pa = projectFn(a3), pb = projectFn(b3), pc = projectFn(c3);
+            if (!pa || !pb || !pc) continue;
+            rasterTriangle(pa, pb, pc, shading, perspective, image, depthBuffer, stats);
+            stats.trianglesAfterClip++;
+          }
         }
       }
-      triCount++;
     }
-  });
+
+    // Обрабатываем треугольники (для пирамиды)
+    if (model.triangles) {
+      for (let t = 0; t < model.triangles.length; t++) {
+        const tri = model.triangles[t];
+        const baseColor = model.colors ? model.colors[t + (model.quads ? model.quads.length : 0)] : [200, 200, 200];
+        const vA = points3D[tri[0]], vB = points3D[tri[1]], vC = points3D[tri[2]];
+        const fn = faceNormal(vA, vB, vC);
+        
+        const t3 = [{...vA}, {...vB}, {...vC}];
+        let shading;
+
+        if (state.shading === 'flat') {
+          const I = fn ? lambert(fn, lightDir, state.ambient, state.strength) : state.ambient;
+          shading = { mode: 'flat', color: shadeColor(baseColor, I) };
+        } else {
+          if (state.normals === 'smooth' && vertexNormals) {
+            t3[0].intensity = lambert(vertexNormals[tri[0]], lightDir, state.ambient, state.strength);
+            t3[1].intensity = lambert(vertexNormals[tri[1]], lightDir, state.ambient, state.strength);
+            t3[2].intensity = lambert(vertexNormals[tri[2]], lightDir, state.ambient, state.strength);
+          } else {
+            const I = fn ? lambert(fn, lightDir, state.ambient, state.strength) : state.ambient;
+            t3[0].intensity = I; t3[1].intensity = I; t3[2].intensity = I;
+          }
+          shading = { mode: 'gouraud', baseRgb: baseColor };
+        }
+
+        const clipped = clipPolygonNear(t3, 0.1);
+        if (clipped.length < 3) continue;
+        const subTris = triangulateFan(clipped);
+        for (const [a3, b3, c3] of subTris) {
+          const pa = projectFn(a3), pb = projectFn(b3), pc = projectFn(c3);
+          if (!pa || !pb || !pc) continue;
+          pa.intensity = a3.intensity; pb.intensity = b3.intensity; pc.intensity = c3.intensity;
+          rasterTriangle(pa, pb, pc, shading, perspective, image, depthBuffer, stats);
+          stats.trianglesAfterClip++;
+        }
+      }
+    }
+  }
 
   ctx.putImageData(image, 0, 0);
-  els.diagInfo.textContent = `Режим: Закраска (${shadingMode})\nОбработано треугольников: ${triCount}\n${diagText}`;
-}
 
-/* =========================================================
-   Обновление
-   ========================================================= */
-function render() {
-  const M = buildModelMatrix();
-  const points3D = model.vertices.map(v => transform3D(M, v));
-  const isPersp = document.querySelector('input[name="proj"]:checked').value === 'persp';
-  const focal = +els.focal.value;
-  const scale = +els.scale.value;
-  const mode = document.querySelector('input[name="render-mode"]:checked').value;
-
-  if (mode === 'wireframe') {
-    drawWireframe(points3D, isPersp, focal, scale);
-  } else {
-    drawSolid(points3D, isPersp, focal, scale);
+  if (state.mode === 'wire') {
+    ctx.strokeStyle = '#1a5fb4';
+    ctx.lineWidth = 1.5;
+    for (const [i, j] of model.edges) {
+      const cl = clipEdgeNear(points3D[i], points3D[j], 0.1);
+      if (!cl) continue;
+      const pa = projectFn(cl[0]), pb = projectFn(cl[1]);
+      if (!pa || !pb) continue;
+      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+    }
+    stats.trianglesAfterClip = 0;
+    stats.pixelsPassed = 0;
   }
+
+  els.stats.textContent =
+    `Модель: ${state.model}   Режим: ${state.mode}   Проекция: ${state.proj}\n` +
+    `Закраска: ${state.shading}   Нормали: ${state.normals}\n` +
+    `Треугольников после отсечения: ${stats.trianglesAfterClip}\n` +
+    `Пикселей прошло Z-тест: ${stats.pixelsPassed}`;
 }
 
-/* =========================================================
-   Обработчики
-   ========================================================= */
-function updateLabels() {
-  els.angleXVal.textContent = `${els.angleX.value}°`;
-  els.angleYVal.textContent = `${els.angleY.value}°`;
-  els.angleZVal.textContent = `${els.angleZ.value}°`;
+function clipEdgeNear(a, b, near = 0.1) {
+  const inA = a.z >= near, inB = b.z >= near;
+  if (!inA && !inB) return null;
+  if (inA && inB) return [a, b];
+  const t = (near - a.z) / (b.z - a.z);
+  const cut = { x: a.x + t*(b.x-a.x), y: a.y + t*(b.y-a.y), z: near };
+  return inA ? [a, cut] : [cut, b];
 }
 
-els.modelSelect.addEventListener('change', () => {
-  model = MODELS[els.modelSelect.value] || MODELS.cube;
-  render();
+function updateLightInfo(n, L, intensity, rgb, s) {
+  const nn = n ? normalize(n) : null;
+  const ll = normalize(L);
+  const ndotl = nn && ll ? Math.max(0, dot(nn, ll)) : 0;
+  const lines = [
+    `Нормаль грани N: ${nn ? `(${nn.x.toFixed(3)}, ${nn.y.toFixed(3)}, ${nn.z.toFixed(3)})` : '—'}`,
+    `Направление света L: (${ll.x.toFixed(3)}, ${ll.y.toFixed(3)}, ${ll.z.toFixed(3)})`,
+    `N · L: ${ndotl.toFixed(3)}`,
+    `ambient = ${s.ambient}, strength = ${s.strength}`,
+    `intensity = clamp(ambient + strength·N·L) = ${intensity.toFixed(3)}`,
+    `RGB = (${rgb[0]}, ${rgb[1]}, ${rgb[2]})`
+  ];
+  els.lightInfo.textContent = lines.join('\n');
+}
+
+function readUI() {
+  state.model = els.model.value;
+  state.mode = els.mode.value;
+  state.proj = els.proj.value;
+  state.shading = els.shading.value;
+  state.normals = els.normals.value;
+  state.rx = +els.rx.value || 0;
+  state.ry = +els.ry.value || 0;
+  state.rz = +els.rz.value || 0;
+  state.scale = Math.max(0.01, +els.scale.value || 1);
+  state.tz = Math.max(0.5, +els.tz.value || 6);
+  state.focal = Math.max(1, +els.focal.value || 300);
+  state.orthoScale = Math.max(1, +els.orthoScale.value || 120);
+  state.baseColor = els.baseColor.value;
+  state.lx = +els.lx.value || 0;
+  state.ly = +els.ly.value || 0;
+  state.lz = +els.lz.value || 0;
+  state.ambient = Math.max(0, Math.min(1, +els.ambient.value || 0));
+  state.strength = Math.max(0, Math.min(1, +els.strength.value || 0));
+}
+function writeUI() {
+  els.model.value = state.model; els.mode.value = state.mode; els.proj.value = state.proj;
+  els.shading.value = state.shading; els.normals.value = state.normals;
+  els.rx.value = state.rx; els.ry.value = state.ry; els.rz.value = state.rz;
+  els.scale.value = state.scale; els.tz.value = state.tz;
+  els.focal.value = state.focal; els.orthoScale.value = state.orthoScale;
+  els.baseColor.value = state.baseColor;
+  els.lx.value = state.lx; els.ly.value = state.ly; els.lz.value = state.lz;
+  els.ambient.value = state.ambient; els.strength.value = state.strength;
+}
+
+const allInputs = [els.model, els.mode, els.proj, els.shading, els.normals,
+  els.rx, els.ry, els.rz, els.scale, els.tz, els.focal, els.orthoScale,
+  els.baseColor, els.lx, els.ly, els.lz, els.ambient, els.strength];
+
+allInputs.forEach(el => {
+  el.addEventListener('input', () => { readUI(); drawScene(); });
+  el.addEventListener('change', () => { readUI(); drawScene(); });
 });
 
-document.querySelectorAll('input').forEach(inp => {
-  if (inp.type === 'range' || inp.type === 'number') {
-    inp.addEventListener('input', () => {
-      updateLabels();
-      render();
-    });
-  } else if (inp.type === 'radio') {
-    inp.addEventListener('change', render);
+els.reset.addEventListener('click', () => {
+  state = { ...DEFAULTS };
+  playing = false; lastTime = null;
+  els.play.textContent = 'Вращение';
+  writeUI(); drawScene();
+});
+els.play.addEventListener('click', () => {
+  playing = !playing;
+  els.play.textContent = playing ? 'Пауза' : 'Вращение';
+  lastTime = null;
+  if (playing) requestAnimationFrame(frame);
+});
+function frame(ts) {
+  if (!playing) return;
+  if (lastTime !== null) {
+    const dt = (ts - lastTime) / 1000;
+    state.ry += 30 * dt;
+    els.ry.value = state.ry;
   }
-});
+  lastTime = ts;
+  drawScene();
+  requestAnimationFrame(frame);
+}
 
-els.resetBtn.addEventListener('click', () => {
-  els.angleX.value = 20; els.angleY.value = 30; els.angleZ.value = 0;
-  els.scale.value = 100;
-  els.tz.value = 5;
-  els.focal.value = 200;
-  els.ambient.value = 0.2;
-  els.strength.value = 0.8;
-  els.lx.value = 0.5;
-  els.ly.value = 0.5;
-  els.lz.value = 1;
-  document.querySelector('input[name="render-mode"][value="solid"]').checked = true;
-  document.querySelector('input[name="shading-mode"][value="flat"]').checked = true;
-  document.querySelector('input[name="normals-mode"][value="hard"]').checked = true;
-  document.querySelector('input[name="proj"][value="ortho"]').checked = true;
-  updateLabels();
-  render();
-});
-
-updateLabels();
-render();
+writeUI();
+drawScene();
